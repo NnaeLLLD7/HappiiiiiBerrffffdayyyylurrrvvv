@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>🍵 Matcha Birthday — Polaroids</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{ --matcha:#7fbf77; --matcha-ink:#2f4f37; --light:#dff4d8; --salmon:#ffa6a1; --cream:#fff9f1; --ink:#2e2e2e; --shadow:0 8px 20px rgba(0,0,0,.12);}    
+    html,body{ margin:0; font-family:'Poppins',system-ui,-apple-system,"Segoe UI",Roboto,Arial; color:var(--ink); background:linear-gradient(180deg,var(--light),var(--cream)); overscroll-behavior-y:none; -webkit-tap-highlight-color:transparent; }
+
+    /* soft background blobs */
+    .bg-anim{ position:fixed; inset:-10% -10% 0 -10%; z-index:1; pointer-events:none; filter: blur(30px) saturate(1.1); opacity:.55; }
+    .blob{ position:absolute; width:42vmin; height:42vmin; border-radius:50%; mix-blend-mode:multiply; background: radial-gradient(circle at 30% 30%, #ffffff, #dff4d8 60%, transparent 61%); animation: drift 18s ease-in-out infinite; }
+    .blob.b2{ background: radial-gradient(circle at 30% 30%, #ffd9d7, #ffa6a1 60%, transparent 61%); animation-duration:22s; }
+    .blob.b3{ background: radial-gradient(circle at 30% 30%, #bfe3ba, #7fbf77 60%, transparent 61%); animation-duration:26s; }
+    @keyframes drift{ 0%{ transform:translate(0,0) scale(1);} 33%{ transform:translate(12vw,-6vh) scale(1.05) rotate(8deg);} 66%{ transform:translate(-10vw,4vh) scale(0.98) rotate(-6deg);} 100%{ transform:translate(0,0) scale(1);} }
+
+    /* loader */
+    .loading{ position:fixed; inset:0; display:grid; place-items:center; background: radial-gradient(circle at 50% 40%, var(--light), var(--matcha)); z-index:9999; transition:opacity .6s ease; }
+    .loading.hide{ opacity:0; pointer-events:none; }
+    .cake{ width:160px; height:190px; position:relative; filter: drop-shadow(0 10px 20px rgba(0,0,0,.2)); }
+    .cake .plate{ position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:200px; height:26px; background:#fff; border-radius:50%; box-shadow:inset 0 6px 0 #eee;}
+    .cake .layer{ position:absolute; left:50%; transform:translateX(-50%); width:140px; background:#fff; border-radius:16px;}
+    .cake .layer.top{ top:32px; height:52px; background: repeating-linear-gradient(90deg, var(--cream), var(--cream) 14px, var(--light) 14px, var(--light) 28px ); border:3px solid #fff;}
+    .cake .layer.mid{ top:88px; height:52px; background: repeating-linear-gradient(90deg, #fff, #fff 14px, #f9f9f9 14px, #f9f9f9 28px ); border:3px solid #fff;}
+    .cake .layer.bot{ top:144px; height:38px; background: var(--salmon); border:3px solid #fff;}
+    .candle{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:14px; height:38px; background:var(--salmon); border-radius:3px; box-shadow:inset 0 -6px 0 rgba(0,0,0,.07)}
+    .flame{ position:absolute; top:-16px; left:50%; transform:translateX(-50%); width:16px; height:22px; background: radial-gradient(circle at 50% 30%, #ffd56b, #ff7b00 60%, transparent 61%); border-radius:10px; animation:flicker .18s infinite alternate ease-in-out; filter: drop-shadow(0 0 10px #ffb700); }
+    @keyframes flicker{ from { transform:translateX(-50%) scale(1); } to { transform:translateX(-50%) scale(1.06) translateY(-1px);} }
+
+    .wrap{ position:relative; min-height:100dvh; display:grid; grid-template-rows:auto 1fr auto; }
+    header{ padding:16px 20px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:4; background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.5)); backdrop-filter: blur(8px); border-bottom:1px dashed rgba(47,79,55,.15); }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; color:var(--matcha-ink);}    
+    main{ position:relative; padding:22px 14px 60px; z-index:3; }
+
+    /* polaroids */
+    .board{ position:fixed; inset:70px 10px 100px; z-index:2; pointer-events:none; }
+    .polaroid{ position:absolute; width:160px; height:190px; background:#fff; border-radius:10px; box-shadow:0 10px 16px rgba(0,0,0,.15); padding:10px 10px 28px; transform:rotate(var(--rot,-6deg)); animation: sway 6s ease-in-out infinite; }
+    .polaroid .photo{ width:100%; height:100%; border-radius:6px; background:#eee center/cover no-repeat; }
+    .pin{ position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:14px; height:14px; background:var(--salmon); border:2px solid #fff; border-radius:50%; box-shadow:0 2px 0 rgba(0,0,0,.15);}    
+    @keyframes sway{ 0%,100%{ transform:rotate(var(--rot)) translateY(0);} 50%{ transform:rotate(calc(var(--rot) + 2deg)) translateY(-6px);} }
+
+    /* message card */
+    .message-card{ margin:12px auto 18px; max-width:760px; background:rgba(255,255,255,.10); backdrop-filter: blur(12px); border-radius:22px; border:3px dashed rgba(255,166,161,.5); box-shadow:var(--shadow); padding:20px 22px; position:relative; z-index:2; }
+    .message-card::before{ content:""; position:absolute; inset:-6px; border-radius:26px; background: linear-gradient(90deg, var(--salmon), transparent 40% 60%, var(--salmon)); opacity:.5; z-index:-1; }
+    .message-card h1{ margin:6px 0 10px; font-size:34px; font-family:'Great Vibes', cursive; color:var(--matcha-ink); letter-spacing:.5px; }
+    .message-card p{ margin:0; opacity:.95; line-height:1.85; font-size:16px; }
+
+    /* balloons */
+    .balloons{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+    .balloon{ position:absolute; bottom:-20vmin; width:40px; height:52px; border-radius:50% 50% 45% 45%; box-shadow:0 8px 18px rgba(0,0,0,.12); animation: rise var(--dur,18s) linear infinite; transform: translateX(0) translateY(0); }
+    .balloon::after{ content:""; position:absolute; left:50%; top:48px; width:2px; height:80px; background:rgba(0,0,0,.12); transform:translateX(-50%);}    
+    .balloon.m{ background: radial-gradient(circle at 40% 35%, #cfead0, #7fbf77); }
+    .balloon.l{ background: radial-gradient(circle at 40% 35%, #eefae9, #dff4d8); }
+    .balloon.s{ background: radial-gradient(circle at 40% 35%, #ffd9d7, #ffa6a1); }
+    @keyframes rise{ 0%{ transform: translate(var(--x,0), 5vh) rotate(-4deg);} 25%{ transform: translate(calc(var(--x,0) + 2vw), -15vh) rotate(2deg);} 50%{ transform: translate(calc(var(--x,0) - 1vw), -40vh) rotate(-3deg);} 75%{ transform: translate(calc(var(--x,0) + 1.5vw), -70vh) rotate(3deg);} 100%{ transform: translate(var(--x,0), -105vh) rotate(-2deg);} }
+
+    /* hearts */
+    .hearts{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+    .heart{ position:absolute; width:14px; height:14px; background:#7fbf77; transform: rotate(45deg); opacity:.85; animation: floatHeart var(--hdur,14s) linear infinite; filter: drop-shadow(0 4px 10px rgba(0,0,0,.12)); }
+    .heart::before, .heart::after{ content:""; position:absolute; width:14px; height:14px; background:inherit; border-radius:50%; }
+    .heart::before{ left:-7px; } .heart::after{ top:-7px; }
+    .heart.l1{ background:#69b56c; } .heart.l2{ background:#9ad79b; } .heart.l3{ background:#bfe6b9; }
+    @keyframes floatHeart{ 0%{ transform: translateY(105vh) translateX(0) rotate(45deg); opacity:0; } 10%{ opacity:.9; } 50%{ transform: translateY(40vh) translateX(var(--hx, 0)) rotate(45deg); } 100%{ transform: translateY(-10vh) translateX(calc(var(--hx, 0) * -1)) rotate(45deg); opacity:0; } }
+
+    /* toast + button */
+    .surprise-btn{ position:fixed; right:14px; bottom:16px; z-index:6; border:none; border-radius:999px; padding:14px 16px; font-weight:700; box-shadow:var(--shadow); background: var(--salmon); color:#4a2b2a; cursor:pointer; }
+    .surprise-btn:active{ transform: translateY(1px); }
+    .toast{ position:fixed; left:50%; top:50%; transform: translate(-50%, -50%) scale(.92); background:#fff; border:3px dashed var(--salmon); border-radius:18px; padding:18px 16px; width:min(92vw,460px); box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.22s ease; z-index:7; text-align:center; }
+    .toast.show{ opacity:1; pointer-events:auto; transform: translate(-50%, -50%) scale(1); }
+    .toast h3{ margin:0 0 8px; color:var(--matcha-ink); font-weight:700; }
+    .toast p{ margin:0; line-height:1.6; }
+    .toast .close{ margin-top:12px; background:#fff; border:2px solid var(--matcha); color:var(--matcha-ink); padding:10px 12px; border-radius:12px; font-weight:700; }
+
+    /* typewriter */
+    .message-card.typing h1, .message-card.typing p{ white-space:pre-wrap; }
+    .caret{ display:inline-block; width:1px; height:1em; background:var(--matcha-ink); vertical-align:-0.15em; margin-left:2px; animation: blink .9s steps(1) infinite; }
+    @keyframes blink{ 50%{ opacity:0; } }
+  </style>
+</head>
+<body>
+  <div class="loading" id="loading">
+    <div class="cake" aria-hidden="true">
+      <div class="candle"><div class="flame"></div></div>
+      <div class="layer top"></div>
+      <div class="layer mid"></div>
+      <div class="layer bot"></div>
+      <div class="plate"></div>
+    </div>
+  </div>
+
+  <div class="bg-anim" aria-hidden="true">
+    <div class="blob" style="left:10%; top:20%"></div>
+    <div class="blob b2" style="right:8%; top:10%"></div>
+    <div class="blob b3" style="left:30%; bottom:8%"></div>
+  </div>
+
+  <div class="balloons" aria-hidden="true">
+    <div class="balloon m" style="left:6%;  --x: -2vw; --dur:22s; animation-delay:-2s"></div>
+    <div class="balloon s" style="left:18%; --x:  1vw; --dur:18s; animation-delay:-6s"></div>
+    <div class="balloon l" style="left:28%; --x: -1vw; --dur:24s; animation-delay:-10s"></div>
+    <div class="balloon m" style="left:42%; --x:  2vw; --dur:20s; animation-delay:-4s"></div>
+    <div class="balloon s" style="left:56%; --x: -2vw; --dur:26s; animation-delay:-12s"></div>
+    <div class="balloon l" style="left:70%; --x:  1vw; --dur:19s; animation-delay:-8s"></div>
+    <div class="balloon m" style="left:82%; --x: -1vw; --dur:23s; animation-delay:-14s"></div>
+  </div>
+
+  <div class="hearts" aria-hidden="true">
+    <div class="heart l1" style="left:8%;  --hx: 8vw;  --hdur:16s; animation-delay:-2s"></div>
+    <div class="heart l2" style="left:18%; --hx:-6vw;  --hdur:18s; animation-delay:-5s"></div>
+    <div class="heart l3" style="left:28%; --hx:10vw;  --hdur:14s; animation-delay:-9s"></div>
+    <div class="heart l1" style="left:38%; --hx:-8vw;  --hdur:20s; animation-delay:-12s"></div>
+    <div class="heart l2" style="left:52%; --hx: 6vw;  --hdur:17s; animation-delay:-3s"></div>
+    <div class="heart l3" style="left:66%; --hx:-10vw; --hdur:15s; animation-delay:-7s"></div>
+    <div class="heart l1" style="left:78%; --hx: 9vw;  --hdur:19s; animation-delay:-11s"></div>
+    <div class="heart l2" style="left:86%; --hx:-7vw;  --hdur:16s; animation-delay:-14s"></div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">🍵 <span>Hapiiiiii Birrttthhhhdaaayyyyy Babiiiiiiiiii &lt;3</span></div>
+    </header>
+
+    <section class="board" aria-label="Polaroid board (decorative)">
+      <div class="polaroid" style="--rot:-6deg; left:6%; top:10%;"><div class="pin"></div><div class="photo" style="background-image:url('IMG/IMG1.jpg');"></div></div>
+      <div class="polaroid" style="--rot:5deg; left:58%; top:8%; animation-delay:.5s;"><div class="pin"></div><div class="photo" style="background-image:url('IMG/IMG2.jpg');"></div></div>
+      <div class="polaroid" style="--rot:-2deg; left:34%; top:34%; animation-delay:.9s;"><div class="pin"></div><div class="photo" style="background-image:url('IMG/IMG3.jpg');"></div></div>
+      <div class="polaroid" style="--rot:9deg; left:12%; top:58%; animation-delay:1.2s;"><div class="pin"></div><div class="photo" style="background-image:url('IMG/IMG4.jpg');"></div></div>
+      <div class="polaroid" style="--rot:-8deg; left:66%; top:56%; animation-delay:1.6s;"><div class="pin"></div><div class="photo" style="background-image:url('IMG/IMG5.png');"></div></div>
+    </section>
+
+    <main>
+      <section class="message-card typing" aria-live="polite">
+        <h1>Happy Birthday, My Litol Green Kid ✨</h1>
+        <p>Dear Babiii,
+
+HAHAHAH Dear kunooo, so hi babiii I'm a bit late na kase nag gawa pa ako ng assignments before thisss hihihih Soorry po about that uhhhhhh, so hey babiii ko 20 ka na HAHA ano ba pano ba sisimulan, hmmm eto na nga Goodmorning babiii ko not a normal morning cuzz it's your day girlll kaya gumising ng bonggang bongga heheheh dat mas maganda ka saken chuzzz, hmmmm anw di ko na papahabain to since lagi naman pero yeah pag mahaba  masyado at OA wag mo na basahin eheheheheh jkkk syemps alam ko naman na babasahin mo to 
+Hello babiii hmmm wish ko lang is di ka mag babago hope you stand high up and chase your dreams hoping that you stay well and healthy and also mahalin mo ko hehehehe and also sorry if di extravagant ung mga gift ko like the others, ala e brooke pa, buttttt yeah, it comes from me wit luvv and that luvvv is priceless pag dating sayo lahat kaya ko gawin thanks to his Highness, thanks to him na nandito pa tayo and becoming stringer no matter what path we walk through, so yeah babiii let all my words speak what im feeling and how i appreciattes you babiii 
+          
+Happy 20th Birthday to my beautiful Babiii! Today, as the world celebrates you, I just want to take a moment to tell you everything that’s been sitting in my heart. I wish more than anything that I could be there beside you, to hold your hand, feel your warmth, and tell you these words while looking into your eyes. Even though distance separates us, my love for you travels through every moment, every breath, every heartbeat. It wraps around you, reminding you that you are never alone.
+
+You’ve brought so much light into my life. You’ve made ordinary days feel special just by being part of them. Your smile is the kind of magic that softens everything, and your laughter is the sweetest sound I could ever hear. When I think about you, I think about warmth, peace, and everything that makes life feel worth it.
+
+Sometimes I find myself replaying every little moment we’ve shared. The way you talk with so much excitement when something makes you happy. The way your eyes light up when you’re focused. The way you look at me even when you don’t say a word. Those little things live in my heart, and I carry them with me wherever I go.
+
+I know being far apart isn’t easy. There are nights I just want to be next to you, to feel your arms around me, to laugh with you about random things, or simply sit in silence and feel at home. I know I’m not perfect, and there are times I could have said more or done more. I’m sorry for those moments. Please know that even in silence, even in distance, you are always in my thoughts. Every day away from you makes me realize how deep this love really is.
+
+You’re entering your twenties now, and I want this chapter of your life to be everything you dream of. I hope you chase what sets your soul on fire. I hope you find reasons to laugh every day. I hope you keep that gentle heart that makes you so special. You are stronger than you think, kinder than you realize, and more beautiful than you’ll ever believe. I’ve seen how you push through things, how you stay kind even when life isn’t, and I admire that so much about you.
+
+If I could give you anything, it would be happiness that lasts. I want you to have peaceful mornings, soft nights, and days surrounded by people who make you feel loved. I want you to know that you deserve every good thing this world can offer. You are a blessing to everyone around you, and especially to me.
+
+When you blow out your candles today, I hope you make a wish that truly comes from your heart. I’ll be wishing too. I’ll be wishing for your dreams to come true, for you to always feel loved, and for the distance between us to disappear soon. Even from far away, I’m celebrating you. I’m smiling just thinking of you smiling. I’m proud of you, and I’ll never stop being proud.
+
+I think a lot about the day we’ll finally be together again. The moment I can hold you without having to let go. The way everything will feel right again, like the world is exactly how it should be. I think about us laughing, talking, being silly, and finding comfort in each other’s arms. I think about how it’ll feel to finally say “you’re here” instead of “I miss you.” And I can’t wait for that day.
+
+You’ve shown me what love really means. It’s not about perfection or grand gestures. It’s in the little things — the good mornings, the late-night talks, the patience, the honesty, and the choice to stay even when things get hard. Loving you has taught me to be softer, more understanding, and more grateful. You are my calm, my favorite person, and the reason I believe in something real.
+
+Thank you for loving me through everything. For being patient when I fall short. For believing in me when I doubt myself. For being the person who feels like home no matter how far away you are. You are more than just someone I love — you are my best friend, my comfort, and my reason to keep growing. You are my favorite part of every day.
+
+I love you, Babiii. I love you in ways words can’t explain. I love you in every heartbeat, in every quiet moment, in every thought that begins and ends with you. Loving you isn’t something I try to do, it just happens naturally. You are the most beautiful thing that has ever happened to me.
+
+When I think of the future, I see us. I see laughter, road trips, morning coffees, and long talks under the stars. I see us building something strong, something real, something lasting. I see us choosing each other again and again, no matter what life brings. You are my person, and that will never change.
+
+So today, on your birthday, I just want you to know that you are loved — deeply, endlessly, and honestly. You are beautiful in every way that matters. You are the reason I smile for no reason. You are my once-in-a-lifetime kind of love.
+
+Happy 20th Birthday, my love. I hope your day is filled with joy, laughter, and the warmth of everyone who loves you. You deserve the world, and I’ll spend my life trying to give it to you.
+
+With all my love, always. <em>you</em>.
+        </p>
+      </section>
+
+      <div class="toast" id="toast" role="dialog" aria-modal="true" aria-labelledby="toastTitle">
+        <h3 id="toastTitle">A little note 💌</h3>
+        <p id="toastMsg">You are loved more than matcha loves milk foam.</p>
+        <button class="close" id="closeToast">Close</button>
+      </div>
+
+      <button class="surprise-btn" id="surpriseBtn">🎁 Surprise</button>
+
+      <canvas id="confetti"></canvas>
+    </main>
+
+    <footer></footer>
+  </div>
+
+  <!-- background music (relative path) -->
+  <audio id="bgm" src="AUDIO/HBD.mp3" autoplay loop playsinline preload="auto"></audio>
+
+  <script>
+    // Loader fade
+    const loading = document.getElementById('loading');
+    window.addEventListener('load', ()=> setTimeout(()=> loading.classList.add('hide'), 900));
+
+    // Robust mobile start for background music
+    (function () {
+      const bgm = document.getElementById('bgm');
+      function tryPlay(){ return bgm.play().catch(()=>Promise.reject()); }
+      function showNudge(){
+        if (document.getElementById('audio-nudge')) return;
+        const n = document.createElement('button');
+        n.id = 'audio-nudge'; n.textContent = '🔈 Tap to start music';
+        Object.assign(n.style,{position:'fixed',left:'50%',bottom:'18px',transform:'translateX(-50%)',background:'#fff',border:'2px solid #ffa6a1',padding:'10px 14px',borderRadius:'14px',boxShadow:'0 8px 20px rgba(0,0,0,.12)',zIndex:9999,fontWeight:'700',cursor:'pointer'});
+        n.addEventListener('click',()=>tryPlay().then(()=>n.remove()).catch(()=>{}),{once:true});
+        document.body.appendChild(n);
+      }
+      tryPlay().catch(showNudge); // attempt on load
+      const start=()=>tryPlay().then(()=>{window.removeEventListener('pointerdown',start);window.removeEventListener('touchstart',start);window.removeEventListener('keydown',start);}).catch(showNudge);
+      window.addEventListener('pointerdown',start,{once:true});
+      window.addEventListener('touchstart',start,{once:true,passive:true});
+      window.addEventListener('keydown',start,{once:true});
+      document.addEventListener('visibilitychange',()=>{ if(!document.hidden && bgm.paused){ tryPlay().catch(()=>{}); } });
+    })();
+
+    // Confetti
+    const canvas=document.getElementById('confetti'), ctx=canvas.getContext('2d');
+    let W=canvas.width=innerWidth, H=canvas.height=innerHeight; addEventListener('resize',()=>{W=canvas.width=innerWidth; H=canvas.height=innerHeight;});
+    function confettiAt(x,y){
+      const pieces=[], count=150, colors=['#ffffff','#ffecec','#ffd7cf','#dff4d8','#bfe6b9','#ffa6a1'];
+      for(let i=0;i<count;i++) pieces.push({x,y,w:Math.random()*6+2,h:Math.random()*3+1,vx:(Math.random()*2-1)*6,vy:(Math.random()*-2-3)*6,rot:Math.random()*360,vr:Math.random()*8-4,color:colors[(Math.random()*colors.length)|0],life:0});
+      const start=performance.now();
+      function tick(now){ const dt=(now-(tick.last||now))/16.7; tick.last=now; ctx.clearRect(0,0,W,H); for(const p of pieces){ p.vy+=0.35*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=p.color; ctx.fillRect(-p.w*.5,-p.h*.5,p.w,p.h); ctx.restore(); } if(now-start<2600) requestAnimationFrame(tick); else ctx.clearRect(0,0,W,H); }
+      requestAnimationFrame(tick); if(navigator.vibrate) navigator.vibrate([15,30,15]);
+    }
+    window.addEventListener('pointerdown', e=>{ const x=e.touches?e.touches[0].clientX:e.clientX, y=e.touches?e.touches[0].clientY:e.clientY; confettiAt(x,y); });
+
+    // Surprise toast
+    const MESSAGES=[  "Happy Birthday My Litol Green Kid!",
+      "You're my Cutest Person✨",
+      "Taraaa gawa na tayo ng Neisha.",
+      "Hope you'll enjy your day milovess 🎉",
+      "Chamba ka pag nag pop up tooooo Send T trapsss Bleeeeee.",
+      "Your kindness is the prettiest thing you wear. 💕",
+      "Today, the universe is on your side,make a wish tas ako lang i wish mo.",
+      "I’m proud of you more than you know.",
+      "If you could see yourself through my eyes, you’d never stop smiling.",
+      "ANO ANOOOO PALAG NA HHEHEE WILD THINGYSSS EM SO EXCITEDDD HEHEHEHEHEH JUKJUKKKK."];
+    const toast=document.getElementById('toast'), toastMsg=document.getElementById('toastMsg'), closeToast=document.getElementById('closeToast'), surpriseBtn=document.getElementById('surpriseBtn');
+    function openToast(msg){ toastMsg.textContent=msg; toast.classList.add('show'); confettiAt(innerWidth/2, innerHeight/2); }
+    function closeToastFn(){ toast.classList.remove('show'); }
+    surpriseBtn.addEventListener('click', ()=>openToast(MESSAGES[Math.floor(Math.random()*MESSAGES.length)]));
+    closeToast.addEventListener('click', closeToastFn); toast.addEventListener('click', e=>{ if(e.target===toast) closeToastFn(); });
+  </script>
+  <script>
+    // TYPEWRITER EFFECT (bulletproof single-run)
+    (function(){
+      if (window.__typedOnce) return; window.__typedOnce = true;
+      var card=document.querySelector('.message-card'); if(!card||card.dataset.typed==='done') return; card.dataset.typed='doing';
+      var blocks=[...card.querySelectorAll('h1, p')]; var speed=18;
+      var originals=blocks.map(function(el){ var t=(el.textContent||'').trimEnd(); el.textContent=''; return t; });
+      var caret=document.createElement('span'); caret.className='caret'; if(blocks[0]) blocks[0].appendChild(caret);
+      function typeInto(el,text){ return new Promise(function(resolve){ var i=0,len=text.length; var timer=setInterval(function(){ if(caret.parentElement!==el){ try{caret.remove();}catch(e){} el.appendChild(caret);} el.textContent=el.textContent+text.charAt(i); el.appendChild(caret); if(++i>=len){ clearInterval(timer); resolve(); } }, Math.max(8,speed)); }); }
+      function run(){ var seq=Promise.resolve(); blocks.forEach(function(el,idx){ seq=seq.then(function(){ return typeInto(el,originals[idx]); }).then(function(){ return new Promise(function(r){ setTimeout(r,220); });});}); seq.then(function(){ try{caret.remove();}catch(e){} card.classList.remove('typing'); card.dataset.typed='done'; }); }
+      window.addEventListener('load', function(){ setTimeout(run,1100); });
+      card.addEventListener('click', function(){ if(card.dataset.typed==='done') return; blocks.forEach(function(el,i){ el.textContent=originals[i]; }); try{caret.remove();}catch(e){} card.classList.remove('typing'); card.dataset.typed='done'; });
+    })();
+  </script>
+</body>
+</html>
